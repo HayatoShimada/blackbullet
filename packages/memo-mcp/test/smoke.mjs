@@ -49,6 +49,8 @@ test("tools list and basic calls work", async () => {
     assert.equal(venue.status, "next");
     assert.equal(venue.done, false);
     assert.equal(venue.due, "2026-09-18");
+    assert.equal(venue.start, "2026-09-15");
+    assert.equal(pages.find((t) => t.page === "Tasks/Buy stamps").start, null);
     assert.equal(venue.project, "Projects/Demo");
     assert.equal(venue.area, "Areas/Operations");
     assert.equal(venue.completed, null);

@@ -82,7 +82,7 @@ const SCHEMA = `
 create table pages (
   page text primary key, path text, kind text not null default 'md', mtime real, modified text, title text,
   tags text, area text, status text, due text, goal text, summary text,
-  project text, completed text,
+  project text, completed text, start text,
   chars integer, is_journal integer, date text
 );
 create table sections (
@@ -193,6 +193,8 @@ export function parsePage({ space, page, raw, mtime }) {
   const goal = metaText(meta.goal) || null;
   const project = linkTarget(typeof meta.project === "string" ? meta.project : metaText(meta.project)) || null;
   const completed = metaText(meta.completed) || null;
+  // 始める日（タスクの期間の始まり。ガントで使う）。日付の部分だけを持つ
+  const start = (metaText(meta.start) || "").slice(0, 10) || null;
   const status = normalizeStatus(metaText(meta.status));
   const isJournal = page.startsWith("Journal/");
   const date = isJournal ? page.replace("Journal/", "") : metaText(meta.date) || null;
@@ -238,6 +240,7 @@ export function parsePage({ space, page, raw, mtime }) {
       goal,
       project,
       completed,
+      start,
       summary,
       chars: body.length,
       is_journal: isJournal ? 1 : 0,
@@ -316,6 +319,7 @@ export function parseDocument({ space, page, kind, units, mtime }) {
       goal: null,
       project: null,
       completed: null,
+      start: null,
       summary: null,
       chars: units.reduce((a, u) => a + u.text.length, 0),
       is_journal: 0,
@@ -537,9 +541,9 @@ export class SpaceIndex {
       this.remove(parsed.row.page);
       const r = parsed.row;
       db.exec({
-        sql: `insert into pages (page, path, kind, mtime, modified, title, tags, area, status, due, goal, project, completed, summary, chars, is_journal, date)
-              values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-        bind: [r.page, fullPath, r.kind ?? "md", r.mtime, r.modified, r.title, r.tags, r.area, r.status, r.due, r.goal, r.project, r.completed, r.summary, r.chars, r.is_journal, r.date],
+        sql: `insert into pages (page, path, kind, mtime, modified, title, tags, area, status, due, goal, project, completed, start, summary, chars, is_journal, date)
+              values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        bind: [r.page, fullPath, r.kind ?? "md", r.mtime, r.modified, r.title, r.tags, r.area, r.status, r.due, r.goal, r.project, r.completed, r.start ?? null, r.summary, r.chars, r.is_journal, r.date],
       });
       for (const s of parsed.sections) {
         db.exec({

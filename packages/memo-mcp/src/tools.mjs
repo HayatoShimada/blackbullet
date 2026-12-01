@@ -334,7 +334,7 @@ export function registerTools(server) {
       title: "タスク一覧",
       description:
         "タスクを横断で集める。タスクは 2 種類ある。kind:\"page\" は Tasks/ の todo ページ（1 タスク 1 ページ。tags に todo、" +
-        "status は inbox / next / waiting / someday / done、project・area はページ名）、kind:\"line\" は日報などのチェックボックス行" +
+        "status は inbox / next / waiting / someday / done、project・area はページ名・start は始める日）、kind:\"line\" は日報などのチェックボックス行" +
         "（line を complete_task に渡す）。既定は未完了のみ、期限の早い順で、期限なしは後ろに回る。" +
         "status / project で todo ページを絞れる（status か project を渡すとチェックボックス行は project のページ内のものだけになる）。",
       inputSchema: {
@@ -362,7 +362,7 @@ export function registerTools(server) {
           if (tag) { pw.push("((',' || tags || ',') like ? or status = ?)"); pb.push(`%,${tag},%`, tag); }
           if (due_before) { pw.push("due is not null and due <= ?"); pb.push(due_before); }
           rows.push(
-            ...idx.rows(`select page, title, tags, status, due, project, area, completed from pages where ${pw.join(" and ")}`, pb).map((t) => ({
+            ...idx.rows(`select page, title, tags, status, due, start, project, area, completed from pages where ${pw.join(" and ")}`, pb).map((t) => ({
               space: idx.space,
               kind: "page",
               page: t.page,
@@ -370,6 +370,7 @@ export function registerTools(server) {
               status: t.status ?? null,
               done: t.status === "done",
               due: t.due ?? null,
+              start: t.start ?? null,
               project: t.project ?? null,
               area: t.area ?? null,
               completed: t.completed ?? null,
